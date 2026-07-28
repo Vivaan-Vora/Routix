@@ -33,3 +33,15 @@ class WarehouseEnvironment:
             out.add(rng.choice(candidates) if candidates else (r,c))
         self.moving_obstacles=out
 
+def bfs_path_exists(grid: np.ndarray, start: tuple[int,int], goal: tuple[int,int]) -> bool:
+    """Connectivity check."""
+    q=deque([start]); seen={start}
+    while q:
+        r,c=q.popleft()
+        if (r,c)==goal: return True
+        for dr,dc in [(-1,0),(1,0),(0,-1),(0,1)]:
+            n=(r+dr,c+dc)
+            if 0<=n[0]<grid.shape[0] and 0<=n[1]<grid.shape[1] and n not in seen and grid[n]==0:
+                seen.add(n); q.append(n)
+    return False
+
