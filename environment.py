@@ -65,3 +65,52 @@ grid_size: int=30, difficulty: str='medium', moving_obstacle_count: int=3, seed:
     rng.shuffle(free)
     return WarehouseEnvironment(g,start,goal,set(free[:moving_obstacle_count]))
 
+def save_environment(env: WarehouseEnvironment, path: Path) -> None:
+    """Save environment json."""
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_text(json.dumps({'grid':env.grid.tolist(),'start':list(env.start),'goal':list(env.goal),'moving_obstacles':[list(x) for x in env.moving_obstacles]},indent=2),encoding='utf-8')
+
+def load_environment(path: Path) -> WarehouseEnvironment:
+    """Load environment json."""
+    d=json.loads(path.read_text(encoding='utf-8'))
+    return WarehouseEnvironment(np.array(d['grid'],dtype=np.int32),tuple(d['start']),tuple(d['goal']),{tuple(x) for x in d['moving_obstacles']})
+
+def plot_environment(env: WarehouseEnvironment, title: str='Environment', path: Path|None=None) -> None:
+    """Plot environment map."""
+    # Cell encoding: 0 free, 1 static obstacle, 2 moving obstacle, 3 start, 4 goal
+    view=np.zeros_like(env.grid, dtype=np.int32)
+    view[env.grid == 1] = 1
+    for r,c in env.moving_obstacles:
+        view[r,c] = 2
+    view[env.start] = 3
+    view[env.goal] = 4
+
+    cmap=ListedColormap([
+        '#f1f5f9',  # free
+        '#0f172a',  # wall
+        '#ff4d6d',  # moving obstacle
+        '#7c3aed',  # start
+        '#22c55e',  # goal
+    ])
+    legend=[
+        Patch(facecolor='#f1f5f9', edgecolor='black', label='Open Cell'),
+        Patch(facecolor='#0f172a', edgecolor='black', label='Shelf / Wall'),
+        Patch(facecolor='#ff4d6d', edgecolor='black', label='Moving Obstacle'),
+        Patch(facecolor='#7c3aed', edgecolor='black', label='Start'),
+        Patch(facecolor='#22c55e', edgecolor='black', label='Goal'),
+    ]
+
+    fig, ax = plt.subplots(figsize=(7,7))
+    ax.imshow(view, cmap=cmap, vmin=0, vmax=4, origin='upper')
+    ax.set_facecolor('#e2e8f0')
+    ax.set_title(title, fontsize=14, fontweight='bold', color='#0f172a')
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.legend(handles=legend, loc='lower center', bbox_to_anchor=(0.5, -0.08), ncol=2, frameon=False)
+    fig.tight_layout()
+    if path:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        fig.savefig(path,dpi=180,bbox_inches='tight')
+    else:
+        plt.show()
+    plt.close()
