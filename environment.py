@@ -45,3 +45,23 @@ def bfs_path_exists(grid: np.ndarray, start: tuple[int,int], goal: tuple[int,int
                 seen.add(n); q.append(n)
     return False
 
+def generate_environment(  # Uses config seed when none is provided
+grid_size: int=30, difficulty: str='medium', moving_obstacle_count: int=3, seed: int|None=None) -> WarehouseEnvironment:
+    """Generate valid warehouse map."""
+    rng=random.Random(seed); dens={'easy':0.2,'medium':0.35,'hard':0.5}; d=dens[difficulty]
+    start=(1,1); goal=(grid_size-2,grid_size-2)
+    while True:
+        g=np.zeros((grid_size,grid_size),dtype=np.int32); g[0,:]=1; g[-1,:]=1; g[:,0]=1; g[:,-1]=1
+        target=int(grid_size*grid_size*d); placed=0
+        while placed<target:
+            c=rng.randint(1,grid_size-2); sr=rng.randint(1,grid_size-4); span=rng.randint(grid_size//3,grid_size-2)
+            for r in range(sr,min(grid_size-1,sr+span)):
+                if g[r,c]==0:
+                    g[r,c]=1; placed+=1
+                    if placed>=target: break
+        g[start]=0; g[goal]=0
+        if bfs_path_exists(g,start,goal): break
+    free=[(r,c) for r in range(1,grid_size-1) for c in range(1,grid_size-1) if g[r,c]==0 and (r,c) not in (start,goal)]
+    rng.shuffle(free)
+    return WarehouseEnvironment(g,start,goal,set(free[:moving_obstacle_count]))
+
