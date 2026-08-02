@@ -23,3 +23,11 @@ def read_log(path: Path) -> list[dict]:
     with path.open('r', newline='', encoding='utf-8') as f:
         return list(csv.DictReader(f))
 
+def _roll(values: list[int], window: int = 100) -> list[float]:
+    """Rolling average helper."""
+    out=[]
+    for i in range(len(values)):
+        seg = values[max(0,i-window+1):i+1]
+        out.append(sum(seg)/len(seg))
+    return out
+
