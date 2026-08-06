@@ -26,3 +26,23 @@ def near_obstacle_count(path: list[tuple[int,int]], grid: np.ndarray, radius: in
             out += 1
     return out
 
+def compute_vns(actual_steps: int, optimal_steps: int, path: list[tuple[int,int]], grid: np.ndarray, weights: dict) -> dict:
+    """Compute VNS components and total score."""
+    actual_steps = max(1, actual_steps)
+    optimal_steps = max(1, optimal_steps)
+    eff_ratio = actual_steps / optimal_steps
+    smooth_ratio = direction_changes(path) / actual_steps
+    avoid_ratio = near_obstacle_count(path, grid) / actual_steps
+    eff_score = max(0.0, min(100.0, 100.0 / eff_ratio))
+    smooth_score = max(0.0, min(100.0, 100.0 * (1.0 - smooth_ratio)))
+    avoid_score = max(0.0, min(100.0, 100.0 * (1.0 - avoid_ratio)))
+    vns = (weights['path_efficiency_weight']*eff_score + weights['smoothness_weight']*smooth_score + weights['obstacle_avoidance_weight']*avoid_score)
+    return {'path_efficiency_ratio':eff_ratio,'smoothness_ratio':smooth_ratio,'obstacle_avoidance_ratio':avoid_ratio,'vns':float(vns)}
+
+def print_vns_leaderboard(method_stats: dict[str,list[float]]) -> None:
+    """Print aligned leaderboard."""
+    ranked = sorted(((k, sum(v)/max(1,len(v))) for k,v in method_stats.items()), key=lambda x: x[1], reverse=True)
+    print('Rank | Method           | Average VNS')
+    print('-----+------------------+------------')
+    for i, (name, avg) in enumerate(ranked, start=1):
+        print(f'{i:<4} | {name:<16} | {avg:>10.2f}')
