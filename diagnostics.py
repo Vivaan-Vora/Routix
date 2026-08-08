@@ -45,3 +45,20 @@ def plot_health_curve(values: list[float], path: Path) -> None:
     plt.savefig(path, dpi=140)
     plt.close()
 
+def diagnostics_report(rows: list[dict], reports_dir: Path) -> Path:
+    """Write text diagnostics report."""
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    health = [float(r.get('final_health',100.0)) for r in rows] or [100.0]
+    text = '\n'.join([
+        'Routix Diagnostics Report',
+        '='*30,
+        f'Training episodes analyzed: {len(rows)}',
+        f'Average final health: {sum(health)/len(health):.2f}',
+        f'Degraded events: {sum(int(r.get("degraded_events",0)) for r in rows)}',
+        f'Critical events: {sum(int(r.get("critical_events",0)) for r in rows)}',
+        f'Worst health episode: {health.index(min(health))+1}',
+        f'Best health episode: {health.index(max(health))+1}'
+    ]) + '\n'
+    out = reports_dir / f'diagnostics_{datetime.now().strftime("%Y%m%d_%H%M%S")}.txt'
+    out.write_text(text, encoding='utf-8')
+    return out
