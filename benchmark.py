@@ -41,3 +41,9 @@ def run_benchmark(config: dict, runs: int = 20, seed: int = 42) -> dict:
     _plot_scatter(vns_vs_edi,Path(config['paths']['plot_dir']))
     return stats
 
+def _plot_bar(stats: dict, runs: int, plot_dir: Path) -> None:
+    """Plot benchmark reward bar chart."""
+    plot_dir.mkdir(parents=True, exist_ok=True)
+    labels=list(stats.keys()); vals=[stats[x]['reward']/runs for x in labels]
+    plt.figure(figsize=(7,4)); plt.bar(labels, vals); plt.title('Benchmark Average Reward'); plt.tight_layout(); plt.savefig(plot_dir/f"benchmark_bar_{datetime.now().strftime('%Y%m%d_%H%M%S')}.png",dpi=140); plt.close()
+
