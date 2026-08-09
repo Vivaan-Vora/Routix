@@ -9,3 +9,35 @@ from pathfinder import astar, bfs, dijkstra
 from analyzer import compute_edi
 from scorer import compute_vns, print_vns_leaderboard
 
+def run_benchmark(config: dict, runs: int = 20, seed: int = 42) -> dict:
+    """Run Routix benchmark across 2D pathfinding methods."""
+    methods={'A*':astar,'BFS':bfs,'Dijkstra':dijkstra}
+    stats={m:{'success':0,'steps':0.0,'reward':0.0} for m in methods}
+    vns_by_method=defaultdict(list)
+    vns_vs_edi=defaultdict(list)
+    samples=[]
+    for i in range(runs):
+        env=generate_environment(config['environment']['grid_size'],config['environment']['difficulty'],config['environment']['moving_obstacles'],seed+i)
+        edi=compute_edi(env)['edi']
+        for name,fn in methods.items():
+            path,length,_=fn(env)
+            ok=1 if path else 0
+            reward=100-max(0,length-1) if ok else -100
+            stats[name]['success']+=ok
+            stats[name]['steps']+=length if ok else config['training']['max_steps']
+            stats[name]['reward']+=reward
+            if path:
+                v=compute_vns(length,max(1,length),path,env.grid,config['vns'])['vns']
+                vns_by_method[name].append(v)
+                vns_vs_edi[name].append((edi,v))
+                samples.append({'method':name,'edi':edi,'success':ok,'steps':length,'reward':reward,'vns':v})
+    print('Method     | Success Rate | Avg Steps | Avg Reward')
+    print('-----------+--------------+-----------+-----------')
+    for name in methods:
+        print(f"{name:<10} | {stats[name]['success']/runs:<12.2%} | {stats[name]['steps']/runs:<9.2f} | {stats[name]['reward']/runs:<9.2f}")
+    print_vns_leaderboard(vns_by_method)
+    _print_edi_quartiles(samples)
+    _plot_bar(stats,runs,Path(config['paths']['plot_dir']))
+    _plot_scatter(vns_vs_edi,Path(config['paths']['plot_dir']))
+    return stats
+
