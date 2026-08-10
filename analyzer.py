@@ -31,3 +31,8 @@ def compute_edi(env: WarehouseEnvironment) -> dict:
     edi = 100*(0.35*min(1,bottlenecks/max(1,free)) + 0.25*min(1,(path_complexity-1)/4) + 0.2*(1-open_space_ratio) + 0.2*min(1,goal_distance/max(g.shape)))
     return {'bottleneck_score':float(bottlenecks),'open_space_ratio':float(open_space_ratio),'goal_distance':float(goal_distance),'path_complexity':float(path_complexity),'edi':float(max(0,min(100,edi)))}
 
+def print_edi(metrics: dict) -> None:
+    """Print EDI metrics."""
+    print('Environment Difficulty Analysis')
+    for key, value in metrics.items():
+        print(f'- {key}: {value:.4f}')
