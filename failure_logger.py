@@ -21,3 +21,15 @@ def classify_failure(success: bool, steps: int, max_steps: int, revisit_max: int
         return 'battery_death'
     return 'timeout'
 
+def plot_failure_breakdown(rows: list[dict], path: Path) -> None:
+    """Plot failure pie chart."""
+    counts = Counter(r.get('failure_type','timeout') for r in rows)
+    labels = list(counts.keys())
+    vals = [counts[x] for x in labels]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    plt.figure(figsize=(6,6))
+    plt.pie(vals, labels=labels, autopct='%1.1f%%')
+    plt.title('Failure Breakdown')
+    plt.savefig(path, dpi=140)
+    plt.close()
+
