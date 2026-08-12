@@ -33,3 +33,19 @@ def plot_failure_breakdown(rows: list[dict], path: Path) -> None:
     plt.savefig(path, dpi=140)
     plt.close()
 
+def plot_failure_heatmap(rows: list[dict], grid_shape: tuple[int,int], path: Path) -> None:
+    """Plot failure final-position heatmap."""
+    heat = np.zeros(grid_shape, dtype=float)
+    for r in rows:
+        if r.get('failure_type') == 'success':
+            continue
+        rr = int(r.get('final_row',0)); cc = int(r.get('final_col',0))
+        if 0<=rr<grid_shape[0] and 0<=cc<grid_shape[1]:
+            heat[rr,cc] += 1
+    path.parent.mkdir(parents=True, exist_ok=True)
+    plt.figure(figsize=(6,6))
+    plt.imshow(heat, cmap='viridis')
+    plt.colorbar(label='Failure Count')
+    plt.title('Failure Heatmap')
+    plt.savefig(path, dpi=140)
+    plt.close()
