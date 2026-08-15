@@ -22,3 +22,31 @@ class WarehouseEnvironment3D:
     goal: Coord3D
     moving_obstacles: set[Coord3D]
 
+    def in_bounds(self, p: Coord3D) -> bool:
+        """Return True if coordinate is in range."""
+        x, y, z = p
+        sx, sy, sz = self.grid.shape
+        return 0 <= x < sx and 0 <= y < sy and 0 <= z < sz
+
+    def is_obstacle(self, p: Coord3D) -> bool:
+        """Return True when voxel is blocked."""
+        return self.grid[p] == 1 or p in self.moving_obstacles
+
+    def update_moving_obstacles(self, rng: random.Random) -> None:
+        """Move dynamic obstacles in 6-connected directions."""
+        dirs = [(-1,0,0),(1,0,0),(0,-1,0),(0,1,0),(0,0,-1),(0,0,1)]
+        updated: set[Coord3D] = set()
+        for p in self.moving_obstacles:
+            options: list[Coord3D] = []
+            for dx, dy, dz in dirs:
+                n = (p[0] + dx, p[1] + dy, p[2] + dz)
+                if not self.in_bounds(n):
+                    continue
+                if n in (self.start, self.goal):
+                    continue
+                if self.grid[n] == 0 and n not in self.moving_obstacles:
+                    options.append(n)
+            updated.add(rng.choice(options) if options else p)
+        self.moving_obstacles = updated
+
+
