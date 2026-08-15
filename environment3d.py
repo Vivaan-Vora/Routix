@@ -13,3 +13,12 @@ import numpy as np
 Coord3D = tuple[int, int, int]
 
 
+@dataclass
+class WarehouseEnvironment3D:
+    """Represents a voxel warehouse for 3D navigation."""
+
+    grid: np.ndarray  # shape: (x, y, z)
+    start: Coord3D
+    goal: Coord3D
+    moving_obstacles: set[Coord3D]
+
