@@ -125,3 +125,15 @@ def generate_environment_3d(
     return WarehouseEnvironment3D(grid=grid, start=start, goal=goal, moving_obstacles=moving)
 
 
+def save_environment_3d(env: WarehouseEnvironment3D, path: Path) -> None:
+    """Save a 3D environment as JSON."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        'grid': env.grid.tolist(),
+        'start': list(env.start),
+        'goal': list(env.goal),
+        'moving_obstacles': [list(v) for v in sorted(env.moving_obstacles)],
+    }
+    path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
+
+
