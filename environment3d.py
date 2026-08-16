@@ -78,3 +78,50 @@ def bfs_path_exists_3d(grid: np.ndarray, start: Coord3D, goal: Coord3D) -> bool:
     return False
 
 
+def generate_environment_3d(
+    size: tuple[int, int, int] = (20, 20, 8),
+    difficulty: str = 'medium',
+    moving_obstacle_count: int = 5,
+    seed: int | None = None,
+) -> WarehouseEnvironment3D:
+    """Generate a valid 3D warehouse environment."""
+    rng = random.Random(seed)
+    densities = {'easy': 0.12, 'medium': 0.2, 'hard': 0.3}
+    density = densities[difficulty]
+    sx, sy, sz = size
+    start = (1, 1, 1)
+    goal = (sx - 2, sy - 2, sz - 2)
+
+    while True:
+        grid = np.zeros(size, dtype=np.int32)
+        grid[0, :, :] = 1
+        grid[-1, :, :] = 1
+        grid[:, 0, :] = 1
+        grid[:, -1, :] = 1
+        grid[:, :, 0] = 1
+        grid[:, :, -1] = 1
+
+        target = int(sx * sy * sz * density)
+        placed = 0
+        while placed < target:
+            base_x = rng.randint(1, sx - 2)
+            base_y = rng.randint(1, sy - 2)
+            col_height = rng.randint(max(2, sz // 3), sz - 2)
+            for z in range(1, min(sz - 1, 1 + col_height)):
+                if grid[base_x, base_y, z] == 0:
+                    grid[base_x, base_y, z] = 1
+                    placed += 1
+                    if placed >= target:
+                        break
+
+        grid[start] = 0
+        grid[goal] = 0
+        if bfs_path_exists_3d(grid, start, goal):
+            break
+
+    free = [(x, y, z) for x in range(1, sx - 1) for y in range(1, sy - 1) for z in range(1, sz - 1) if grid[x, y, z] == 0 and (x, y, z) not in (start, goal)]
+    rng.shuffle(free)
+    moving = set(free[:moving_obstacle_count])
+    return WarehouseEnvironment3D(grid=grid, start=start, goal=goal, moving_obstacles=moving)
+
+
