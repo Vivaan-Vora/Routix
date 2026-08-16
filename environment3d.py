@@ -137,3 +137,43 @@ def save_environment_3d(env: WarehouseEnvironment3D, path: Path) -> None:
     path.write_text(json.dumps(payload, indent=2), encoding='utf-8')
 
 
+def load_environment_3d(path: Path) -> WarehouseEnvironment3D:
+    """Load a 3D environment from JSON."""
+    data = json.loads(path.read_text(encoding='utf-8'))
+    return WarehouseEnvironment3D(
+        grid=np.array(data['grid'], dtype=np.int32),
+        start=tuple(data['start']),
+        goal=tuple(data['goal']),
+        moving_obstacles={tuple(v) for v in data['moving_obstacles']},
+    )
+
+
+def plot_environment_3d(env: WarehouseEnvironment3D, title: str = '3D Warehouse', path: Path | None = None) -> None:
+    """Plot 3D voxel environment using a clean color palette."""
+    fig = plt.figure(figsize=(8, 7))
+    ax = fig.add_subplot(111, projection='3d')
+    ax.set_facecolor('#eaf2ff')
+
+    obs = np.argwhere(env.grid == 1)
+    if len(obs):
+        ax.scatter(obs[:, 0], obs[:, 1], obs[:, 2], c='#0f172a', s=10, alpha=0.45, label='Shelf / Wall')
+
+    if env.moving_obstacles:
+        mo = np.array(list(env.moving_obstacles))
+        ax.scatter(mo[:, 0], mo[:, 1], mo[:, 2], c='#ff4d6d', s=38, alpha=0.9, label='Moving Obstacle')
+
+    ax.scatter(*env.start, c='#7c3aed', s=110, marker='o', label='Start')
+    ax.scatter(*env.goal, c='#22c55e', s=110, marker='*', label='Goal')
+
+    ax.set_title(title, fontsize=13, fontweight='bold', color='#0f172a')
+    ax.set_xlabel('X')
+    ax.set_ylabel('Y')
+    ax.set_zlabel('Z')
+    ax.legend(loc='upper left')
+    fig.tight_layout()
+    if path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(path, dpi=180, bbox_inches='tight')
+    else:
+        plt.show()
+    plt.close(fig)
