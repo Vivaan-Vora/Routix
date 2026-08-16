@@ -50,3 +50,31 @@ class WarehouseEnvironment3D:
         self.moving_obstacles = updated
 
 
+def _neighbors(p: Coord3D, shape: tuple[int, int, int]) -> list[Coord3D]:
+    """Return 6-connected neighbors in bounds."""
+    x, y, z = p
+    sx, sy, sz = shape
+    out: list[Coord3D] = []
+    for dx, dy, dz in [(-1,0,0),(1,0,0),(0,-1,0),(0,1,0),(0,0,-1),(0,0,1)]:
+        n = (x + dx, y + dy, z + dz)
+        if 0 <= n[0] < sx and 0 <= n[1] < sy and 0 <= n[2] < sz:
+            out.append(n)
+    return out
+
+
+def bfs_path_exists_3d(grid: np.ndarray, start: Coord3D, goal: Coord3D) -> bool:
+    """Check connectivity using 3D BFS."""
+    q = deque([start])
+    seen = {start}
+    while q:
+        cur = q.popleft()
+        if cur == goal:
+            return True
+        for n in _neighbors(cur, grid.shape):
+            if n in seen or grid[n] == 1:
+                continue
+            seen.add(n)
+            q.append(n)
+    return False
+
+
