@@ -25,3 +25,13 @@ def _neighbors(env: WarehouseEnvironment3D, p: Coord3D) -> list[Coord3D]:
     return out
 
 
+def _reconstruct(came: dict[Coord3D, Coord3D], cur: Coord3D) -> list[Coord3D]:
+    """Reconstruct path from predecessor map."""
+    path = [cur]
+    while cur in came:
+        cur = came[cur]
+        path.append(cur)
+    path.reverse()
+    return path
+
+
