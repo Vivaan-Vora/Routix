@@ -35,3 +35,24 @@ def _reconstruct(came: dict[Coord3D, Coord3D], cur: Coord3D) -> list[Coord3D]:
     return path
 
 
+def bfs3d(env: WarehouseEnvironment3D) -> tuple[list[Coord3D], int, int]:
+    """Run BFS in 3D and return path, length, explored count."""
+    q = deque([env.start])
+    seen = {env.start}
+    came: dict[Coord3D, Coord3D] = {}
+    explored = 0
+    while q:
+        u = q.popleft()
+        explored += 1
+        if u == env.goal:
+            p = _reconstruct(came, u)
+            return p, len(p), explored
+        for v in _neighbors(env, u):
+            if v in seen:
+                continue
+            seen.add(v)
+            came[v] = u
+            q.append(v)
+    return [], 0, explored
+
+
