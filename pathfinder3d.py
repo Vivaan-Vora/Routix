@@ -56,3 +56,24 @@ def bfs3d(env: WarehouseEnvironment3D) -> tuple[list[Coord3D], int, int]:
     return [], 0, explored
 
 
+def dijkstra3d(env: WarehouseEnvironment3D) -> tuple[list[Coord3D], int, int]:
+    """Run Dijkstra in 3D and return path, length, explored count."""
+    heap: list[tuple[int, Coord3D]] = [(0, env.start)]
+    dist: dict[Coord3D, int] = {env.start: 0}
+    came: dict[Coord3D, Coord3D] = {}
+    explored = 0
+    while heap:
+        cost, u = heapq.heappop(heap)
+        explored += 1
+        if u == env.goal:
+            p = _reconstruct(came, u)
+            return p, len(p), explored
+        for v in _neighbors(env, u):
+            ncost = cost + 1
+            if v not in dist or ncost < dist[v]:
+                dist[v] = ncost
+                came[v] = u
+                heapq.heappush(heap, (ncost, v))
+    return [], 0, explored
+
+
