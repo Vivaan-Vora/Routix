@@ -77,3 +77,24 @@ def dijkstra3d(env: WarehouseEnvironment3D) -> tuple[list[Coord3D], int, int]:
     return [], 0, explored
 
 
+def astar3d(env: WarehouseEnvironment3D) -> tuple[list[Coord3D], int, int]:
+    """Run A* in 3D and return path, length, explored count."""
+    heap: list[tuple[int, int, Coord3D]] = [(manhattan3d(env.start, env.goal), 0, env.start)]
+    gscore: dict[Coord3D, int] = {env.start: 0}
+    came: dict[Coord3D, Coord3D] = {}
+    explored = 0
+    while heap:
+        _, g, u = heapq.heappop(heap)
+        explored += 1
+        if u == env.goal:
+            p = _reconstruct(came, u)
+            return p, len(p), explored
+        for v in _neighbors(env, u):
+            ng = g + 1
+            if v not in gscore or ng < gscore[v]:
+                gscore[v] = ng
+                came[v] = u
+                heapq.heappush(heap, (ng + manhattan3d(v, env.goal), ng, v))
+    return [], 0, explored
+
+
