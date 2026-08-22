@@ -22,3 +22,16 @@ import torch
 from environment3d import generate_environment_3d, plot_environment_3d
 from pathfinder3d import astar3d, compare_algorithms_3d
 
+def load_config(path: Path=Path('config.json')) -> dict:
+    """Load JSON configuration."""
+    return json.loads(path.read_text(encoding='utf-8'))
+
+def parse_args() -> argparse.Namespace:
+    """Parse CLI arguments."""
+    p=argparse.ArgumentParser(description='Routix warehouse navigation simulator', epilog='See README.md for mode details.')
+    p.add_argument('--mode',required=True,choices=['train-q','train-dqn','test','astar','benchmark','replay','diagnostics','score','analyze-env','failures','compare','test-3d','astar-3d'])
+    p.add_argument('--difficulty',choices=['easy','medium','hard'],default=None)
+    p.add_argument('--episodes',type=int,default=None)
+    p.add_argument('--seed',type=int,default=42)
+    return p.parse_args()
+
