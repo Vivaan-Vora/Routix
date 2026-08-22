@@ -98,3 +98,14 @@ def astar3d(env: WarehouseEnvironment3D) -> tuple[list[Coord3D], int, int]:
     return [], 0, explored
 
 
+def compare_algorithms_3d(env: WarehouseEnvironment3D) -> dict[str, tuple[int, int]]:
+    """Print side-by-side results for BFS, Dijkstra, and A* in 3D."""
+    methods = {'A*_3D': astar3d, 'Dijkstra_3D': dijkstra3d, 'BFS_3D': bfs3d}
+    out: dict[str, tuple[int, int]] = {}
+    print('Method        | Path Length | Explored Nodes')
+    print('--------------+-------------+---------------')
+    for name, fn in methods.items():
+        _, length, explored = fn(env)
+        out[name] = (length, explored)
+        print(f'{name:<13} | {length:<11} | {explored:<13}')
+    return out
