@@ -112,3 +112,6 @@ def main() -> None:
         print(f'3D A* path length={length} explored={explored}')
         plot_environment_3d(env, title='3D Warehouse A* Result')
 
+if __name__=='__main__':
+    """Program entry."""
+    main()
