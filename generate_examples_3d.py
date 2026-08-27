@@ -17,3 +17,6 @@ def generate_examples_3d(count: int = 4) -> None:
         plot_environment_3d(env, title=f'{diffs[i % len(diffs)].capitalize()} Voxel Layout', path=out / f'environment3d_{i + 1}.png')
 
 
+if __name__ == '__main__':
+    """CLI entry point for 3D example generation."""
+    generate_examples_3d(4)
